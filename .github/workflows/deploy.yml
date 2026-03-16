@@ -1,0 +1,31 @@
+name: Build and Deploy
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Stop existing container
+        run: |
+          podman stop app || true
+          podman rm app || true
+
+      - name: Build image
+        run: |
+          podman build -t github-actions:latest .
+
+      - name: Run container
+        run: |
+          podman run -d \
+            --name app \
+            --restart unless-stopped \
+            -p 8080:8080 \
+            github-actions:latest
